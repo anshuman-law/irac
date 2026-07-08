@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal Argument Architecture | LawLab</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root{
+      --bg:#f7f5ef;
+      --paper:#fffdf8;
+      --ink:#1f2933;
+      --muted:#5d6773;
+      --line:#d8d0c2;
+      --accent:#684b2a;
+      --accent2:#9b6b35;
+      --soft:#efe6d6;
+      --soft2:#f3eee6;
+      --danger:#8a2d2d;
+      --success:#2f6f4e;
+      --shadow:0 12px 30px rgba(36,27,17,.12);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(155,107,53,.16), transparent 36rem),
+        linear-gradient(180deg, #f7f5ef 0%, #eee8dc 100%);
+      line-height:1.55;
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:rgba(255,253,248,.92);
+      backdrop-filter: blur(12px);
+      border-bottom:1px solid var(--line);
+    }
+
+    .topbar{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:1.25rem;
+      letter-spacing:.02em;
+      color:var(--accent);
+      line-height:1.1;
+    }
+    .brand p{margin:3px 0 0;font-size:.82rem;color:var(--muted)}
+
+    .header-actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+
+    button, .button{
+      border:1px solid var(--accent);
+      background:var(--accent);
+      color:white;
+      padding:9px 13px;
+      border-radius:999px;
+      cursor:pointer;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size:.86rem;
+      font-weight:650;
+      transition:.18s ease;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+    }
+    button:hover,.button:hover{transform:translateY(-1px); box-shadow:0 6px 16px rgba(104,75,42,.22)}
+    button.secondary{background:transparent;color:var(--accent)}
+    button.ghost{background:var(--soft2);color:var(--accent);border-color:var(--line)}
+    button.danger{background:var(--danger);border-color:var(--danger)}
+    button.success{background:var(--success);border-color:var(--success)}
+    button.small{padding:7px 10px;font-size:.78rem}
+
+    .layout{
+      display:grid;
+      grid-template-columns:280px minmax(0,1fr);
+      gap:24px;
+      max-width:1200px;
+      margin:24px auto 80px;
+      padding:0 20px;
+    }
+
+    aside{
+      position:sticky;
+      top:86px;
+      align-self:start;
+      background:rgba(255,253,248,.82);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:14px;
+      box-shadow:var(--shadow);
+    }
+
+    .toc-title{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:800;color:var(--accent);font-size:.88rem;margin:0 0 8px}
+    .toc a{
+      display:block;
+      padding:8px 10px;
+      margin:2px 0;
+      color:var(--ink);
+      text-decoration:none;
+      border-radius:10px;
+      font-family:ui-sans-serif,system-ui,sans-serif;
+      font-size:.86rem;
+    }
+    .toc a:hover{background:var(--soft)}
+
+    .progress-wrap{margin-top:14px;padding:10px;background:var(--soft2);border-radius:14px;border:1px solid var(--line)}
+    .progress-label{display:flex;justify-content:space-between;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.78rem;color:var(--muted);margin-bottom:7px}
+    .progress-bar{height:10px;background:#ded5c7;border-radius:999px;overflow:hidden}
+    .progress-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:.2s ease}
+
+    main{min-width:0}
+    section.card{
+      background:var(--paper);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:24px;
+      margin-bottom:22px;
+      box-shadow:var(--shadow);
+    }
+
+    .hero{
+      padding:34px 28px;
+      background:
+        linear-gradient(135deg, rgba(104,75,42,.10), rgba(255,253,248,.75)),
+        var(--paper);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      margin-bottom:22px;
+    }
+    .hero h2{font-size:2rem;line-height:1.14;margin:0 0 8px;color:var(--accent)}
+    .hero p{font-size:1.02rem;color:var(--muted);max-width:850px;margin:0 0 14px}
+    .tagline{
+      display:inline-flex;
+      border:1px solid var(--line);
+      background:rgba(255,253,248,.78);
+      border-radius:999px;
+      padding:6px 11px;
+      font-family:ui-sans-serif,system-ui,sans-serif;
+      color:var(--accent);
+      font-size:.8rem;
+      font-weight:700;
+      margin-bottom:12px;
+    }
+
+    h2.section-title{margin:0 0 10px;color:var(--accent);font-size:1.5rem;line-height:1.2}
+    h3{color:var(--accent);margin:20px 0 8px}
+    h4{margin:12px 0 6px;color:#3a2f25}
+    p.note, .note{color:var(--muted);font-family:ui-sans-serif,system-ui,sans-serif;font-size:.92rem}
+
+    .grid{display:grid;gap:14px}
+    .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+    label{display:block;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.85rem;font-weight:750;color:#374151;margin-bottom:5px}
+    input[type="text"], input[type="date"], textarea, select{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fffefb;
+      color:var(--ink);
+      border-radius:12px;
+      padding:10px 12px;
+      font:inherit;
+      outline:none;
+    }
+    textarea{min-height:95px;resize:vertical}
+    input:focus, textarea:focus, select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(155,107,53,.15)}
+
+    .scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .scenario-card{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:15px;
+      background:#fffefb;
+      cursor:pointer;
+      transition:.18s ease;
+      min-height:150px;
+    }
+    .scenario-card:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(36,27,17,.09)}
+    .scenario-card.active{border-color:var(--accent);background:var(--soft);box-shadow:0 0 0 3px rgba(104,75,42,.12)}
+    .scenario-card h3{margin:0 0 8px;font-size:1rem}
+    .scenario-card p{margin:0;color:var(--muted);font-size:.9rem}
+    .pill{display:inline-flex;align-items:center;background:var(--soft2);border:1px solid var(--line);padding:4px 8px;border-radius:999px;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.72rem;color:var(--accent);font-weight:750;margin-bottom:8px}
+
+    .scenario-box{
+      background:linear-gradient(180deg,#fffefb,#f7f1e8);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:18px;
+      margin:12px 0 18px;
+    }
+    .scenario-box h3{margin-top:0}
+
+    .checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+    .check-item{
+      display:flex;
+      gap:8px;
+      align-items:flex-start;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fffefb;
+      padding:8px 9px;
+      font-family:ui-sans-serif,system-ui,sans-serif;
+      font-size:.88rem;
+      color:var(--ink);
+    }
+    .check-item input{margin-top:3px}
+
+    .model, .feedback{
+      border-left:4px solid var(--accent2);
+      background:var(--soft2);
+      padding:12px 14px;
+      border-radius:0 12px 12px 0;
+      margin:12px 0;
+      display:none;
+    }
+    .model.show,.feedback.show{display:block}
+    .model strong{color:var(--accent)}
+    .model ul{margin:6px 0 0 20px;padding:0}
+
+    .formula{
+      border:1px dashed var(--accent2);
+      background:#fffaf0;
+      padding:13px;
+      border-radius:14px;
+      margin:12px 0;
+      font-family:ui-sans-serif,system-ui,sans-serif;
+    }
+    .formula b{color:var(--accent)}
+
+    details{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:#fffefb;
+      margin:10px 0;
+      overflow:hidden;
+    }
+    summary{
+      cursor:pointer;
+      padding:12px 14px;
+      font-family:ui-sans-serif,system-ui,sans-serif;
+      font-weight:800;
+      color:var(--accent);
+      background:var(--soft2);
+    }
+    details .inside{padding:12px 14px}
+
+    table{width:100%;border-collapse:collapse;margin:10px 0;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+    th,td{border:1px solid var(--line);padding:9px;vertical-align:top}
+    th{background:var(--soft);color:var(--accent);text-align:left}
+
+    .exercise{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:#fffefb;
+      padding:16px;
+      margin:14px 0;
+    }
+    .exercise h3{margin-top:0}
+    .weak-box{background:#fff3f0;border:1px solid #e5beb5;border-radius:12px;padding:12px;margin:8px 0;color:#46231d}
+    .topic-box{background:#f2f7f1;border:1px solid #c8dac5;border-radius:12px;padding:12px;margin:8px 0;color:#213822}
+
+    .bench-card{border:1px solid var(--line);border-radius:14px;background:var(--soft2);padding:13px;margin:8px 0;font-family:ui-sans-serif,system-ui,sans-serif}
+
+    .nav-buttons{display:flex;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+    .tiny{font-size:.78rem;color:var(--muted);font-family:ui-sans-serif,system-ui,sans-serif}
+    footer.fixed-foot{
+      position:fixed;
+      bottom:8px;
+      right:12px;
+      color:rgba(31,41,51,.55);
+      font-family:ui-sans-serif,system-ui,sans-serif;
+      font-size:.72rem;
+      pointer-events:none;
+      z-index:100;
+    }
+
+    .print-only{display:none}
+
+    @media(max-width:900px){
+      .layout{grid-template-columns:1fr;margin-top:14px}
+      aside{position:relative;top:0}
+      .scenario-grid,.grid.two,.grid.three,.checkbox-grid{grid-template-columns:1fr}
+      .topbar{align-items:flex-start;flex-direction:column}
+      .header-actions{justify-content:flex-start}
+    }
+
+    @media print{
+      header, aside, .nav-buttons, button, .button, footer.fixed-foot {display:none!important}
+      body{background:white;color:black}
+      .layout{display:block;max-width:none;margin:0;padding:0}
+      section.card,.hero{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+      .print-only{display:block}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <h1>LawLab: Legal Argument Architecture</h1>
+        <p>Issue-spotting → Syllogism → IRAC/CREAC → Proposition–Authority–Application</p>
+      </div>
+      <div class="header-actions">
+        <button class="secondary" onclick="saveProgress(true)">Save Progress</button>
+        <button class="ghost" onclick="window.print()">Print / Save as PDF</button>
+        <button onclick="exportPDF()">Export PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <p class="toc-title">Lab Navigation</p>
+      <nav class="toc">
+        <a href="#welcome">1. Welcome</a>
+        <a href="#student">2. Student Details</a>
+        <a href="#primer">3. Concept Primer</a>
+        <a href="#scenario">4. Choose Case Paragraph</a>
+        <a href="#issues">5. Issue Spotter</a>
+        <a href="#syllogism">6. Syllogism Builder</a>
+        <a href="#irac">7. IRAC / CRAC / CREAC</a>
+        <a href="#paa">8. P-A-A Builder</a>
+        <a href="#surgery">9. Paragraph Surgery</a>
+        <a href="#headings">10. Heading Builder</a>
+        <a href="#bench">11. Silent Bench</a>
+        <a href="#reflection">12. Reflection + Export</a>
+      </nav>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Completion</span><span id="progressText">0%</span></div>
+        <div class="progress-bar"><span id="progressBar"></span></div>
+      </div>
+      <p class="tiny">Progress is saved in this browser. Use PDF export before clearing data.</p>
+      <button class="danger small" style="margin-top:8px" onclick="clearProgress()">Clear Saved Progress</button>
+    </aside>
+
+    <main>
+      <section class="hero" id="welcome">
+        <div class="tagline">Clinical Moot Court LawLab</div>
+        <h2>Legal Argument Architecture</h2>
+        <p>This lab trains you to convert a case paragraph into a legal submission. You will identify issues, frame them precisely, build legal syllogisms, write IRAC/CRAC/CREAC structures, use Proposition–Authority–Application, repair weak paragraphs, and answer written bench questions.</p>
+        <div class="formula"><b>Core formula:</b> Facts → Issue → Rule → Authority → Application → Conclusion → Relief</div>
+        <p class="note"><b>Central rule of the lab:</b> A proposition without authority is assertion. Authority without application is decoration. Application without proposition is confusion.</p>
+      </section>
+
+      <section class="card" id="student">
+        <h2 class="section-title">Student Details</h2>
+        <div class="grid two">
+          <div><label>Name</label><input type="text" id="studentName" data-save placeholder="Enter your name"></div>
+          <div><label>Roll Number</label><input type="text" id="rollNumber" data-save placeholder="Enter roll number"></div>
+          <div><label>Class / Section</label><input type="text" id="classSection" data-save placeholder="Enter class / section"></div>
+          <div><label>Date</label><input type="date" id="labDate" data-save></div>
+        </div>
+      </section>
+
+      <section class="card" id="primer">
+        <h2 class="section-title">Concept Primer</h2>
+        <p class="note">Use this section as a reference while completing the lab.</p>
+
+        <details open>
+          <summary>Legal Syllogism</summary>
+          <div class="inside">
+            <p>A legal syllogism is the basic logical skeleton of legal reasoning.</p>
+            <div class="formula"><b>Major premise:</b> Legal rule<br><b>Minor premise:</b> Material fact<br><b>Conclusion:</b> Legal result</div>
+            <p><b>Example:</b> Decisions causing serious civil consequences require fair hearing. Hostel removal affects residence and academic life. Therefore, hostel removal requires fair hearing.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>IRAC, CRAC, and CREAC</summary>
+          <div class="inside">
+            <table>
+              <tr><th>Structure</th><th>Expansion</th><th>Best use</th></tr>
+              <tr><td>IRAC</td><td>Issue → Rule → Application → Conclusion</td><td>Learning legal analysis and exam answers.</td></tr>
+              <tr><td>CRAC</td><td>Conclusion → Rule → Application → Conclusion</td><td>Direct answers and short submissions.</td></tr>
+              <tr><td>CREAC</td><td>Conclusion → Rule → Explanation → Application → Conclusion</td><td>Memorials and developed written submissions.</td></tr>
+            </table>
+            <p><b>Memory line:</b> IRAC helps you analyse. CRAC helps you answer. CREAC helps you persuade.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Proposition–Authority–Application</summary>
+          <div class="inside">
+            <table>
+              <tr><th>Element</th><th>Question it answers</th></tr>
+              <tr><td>Proposition</td><td>What exactly are you submitting?</td></tr>
+              <tr><td>Authority</td><td>What legal source or principle supports it?</td></tr>
+              <tr><td>Application</td><td>How do the facts satisfy the legal rule?</td></tr>
+            </table>
+            <p><b>Good paragraph test:</b> Can the reader identify the proposition, authority, and application without guessing?</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Issue-Framing</summary>
+          <div class="inside">
+            <p>A strong issue should identify the <b>legal principle</b>, <b>material fact</b>, and <b>legal consequence</b>.</p>
+            <p><b>Weak:</b> Was the university unfair?</p>
+            <p><b>Better:</b> Whether the university violated principles of natural justice by removing the student from the hostel without disclosing the AI attendance record or granting a hearing.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="card" id="scenario">
+        <h2 class="section-title">Choose a Case Paragraph</h2>
+        <p class="note">Choose one scenario. The rest of the lab will use your selected scenario.</p>
+        <div class="scenario-grid" id="scenarioGrid"></div>
+        <div class="scenario-box" id="selectedScenarioBox">
+          <h3>No scenario selected yet</h3>
+          <p>Select one case paragraph from the cards above.</p>
+        </div>
+      </section>
+
+      <section class="card" id="issues">
+        <h2 class="section-title">Issue Spotter</h2>
+        <p class="note">Read the case paragraph carefully. Identify the legal issue, not merely the moral grievance.</p>
+
+        <h3>Task A: Select issue categories</h3>
+        <div class="checkbox-grid" id="issueCategories"></div>
+
+        <h3>Task B: Frame issues in “whether” form</h3>
+        <label>Issue 1</label>
+        <textarea id="issue1" data-save placeholder="Whether..."></textarea>
+        <label>Issue 2</label>
+        <textarea id="issue2" data-save placeholder="Whether..." ></textarea>
+        <label>Issue 3</label>
+        <textarea id="issue3" data-save placeholder="Whether..." ></textarea>
+
+        <h3>Task C: Precision checklist</h3>
+        <div class="checkbox-grid">
+          <label class="check-item"><input type="checkbox" id="precisePrinciple" data-save> My issue identifies the legal principle.</label>
+          <label class="check-item"><input type="checkbox" id="preciseFact" data-save> My issue identifies the material fact.</label>
+          <label class="check-item"><input type="checkbox" id="preciseConsequence" data-save> My issue identifies the legal consequence.</label>
+          <label class="check-item"><input type="checkbox" id="notMoral" data-save> My issue is not merely a moral complaint.</label>
+        </div>
+        <button class="secondary" onclick="showModel('issuesModel')">Show Model Issues</button>
+        <div class="model" id="issuesModel"></div>
+      </section>
+
+      <section class="card" id="syllogism">
+        <h2 class="section-title">Legal Syllogism Builder</h2>
+        <p class="note">Build the logical skeleton of your submission.</p>
+        <div class="grid">
+          <div><label>Major premise: What is the legal rule?</label><textarea id="majorPremise" data-save placeholder="Example: Serious adverse administrative action requires fair procedure."></textarea></div>
+          <div><label>Minor premise: What is the material fact?</label><textarea id="minorPremise" data-save placeholder="Example: Hostel removal affects residence and academic participation."></textarea></div>
+          <div><label>Conclusion: What legal result follows?</label><textarea id="syllogismConclusion" data-save placeholder="Example: Therefore, hostel removal required fair procedure."></textarea></div>
+        </div>
+        <button class="secondary" onclick="showModel('syllogismModel')">Show Model Syllogism</button>
+        <div class="model" id="syllogismModel"></div>
+      </section>
+
+      <section class="card" id="irac">
+        <h2 class="section-title">IRAC / CRAC / CREAC Builder</h2>
+        <p class="note">Use the same issue and build three levels of structure.</p>
+
+        <div class="exercise">
+          <h3>IRAC</h3>
+          <div class="grid two">
+            <div><label>Issue</label><textarea id="iracIssue" data-save></textarea></div>
+            <div><label>Rule</label><textarea id="iracRule" data-save></textarea></div>
+            <div><label>Application</label><textarea id="iracApplication" data-save></textarea></div>
+            <div><label>Conclusion</label><textarea id="iracConclusion" data-save></textarea></div>
+          </div>
+        </div>
+
+        <div class="exercise">
+          <h3>CRAC</h3>
+          <div class="grid two">
+            <div><label>Conclusion / direct answer</label><textarea id="cracConclusion1" data-save></textarea></div>
+            <div><label>Rule</label><textarea id="cracRule" data-save></textarea></div>
+            <div><label>Application</label><textarea id="cracApplication" data-save></textarea></div>
+            <div><label>Conclusion restated</label><textarea id="cracConclusion2" data-save></textarea></div>
+          </div>
+        </div>
+
+        <div class="exercise">
+          <h3>CREAC</h3>
+          <div class="grid two">
+            <div><label>Conclusion / submission</label><textarea id="creacConclusion1" data-save></textarea></div>
+            <div><label>Rule</label><textarea id="creacRule" data-save></textarea></div>
+            <div><label>Explanation of rule</label><textarea id="creacExplanation" data-save></textarea></div>
+            <div><label>Application to facts</label><textarea id="creacApplication" data-save></textarea></div>
+            <div><label>Conclusion restated</label><textarea id="creacConclusion2" data-save></textarea></div>
+          </div>
+        </div>
+        <button class="secondary" onclick="showModel('iracModel')">Show Model IRAC / CREAC</button>
+        <div class="model" id="iracModel"></div>
+      </section>
+
+      <section class="card" id="paa">
+        <h2 class="section-title">Proposition–Authority–Application Builder</h2>
+        <p class="note">Convert your legal analysis into one advocacy paragraph.</p>
+        <div class="grid">
+          <div><label>Proposition: State your legal submission in one sentence.</label><textarea id="paaProposition" data-save></textarea></div>
+          <div><label>Authority: State the legal principle, rule, statute, or case proposition supporting it.</label><textarea id="paaAuthority" data-save></textarea></div>
+          <div><label>Application: Apply the principle to the material facts.</label><textarea id="paaApplication" data-save></textarea></div>
+          <div><label>Conclusion / relief</label><textarea id="paaConclusion" data-save></textarea></div>
+          <div><label>Final P-A-A paragraph</label><textarea id="paaFinal" data-save placeholder="Now combine the above into one coherent legal paragraph."></textarea></div>
+        </div>
+        <button class="secondary" onclick="showModel('paaModel')">Show Model P-A-A Paragraph</button>
+        <div class="model" id="paaModel"></div>
+      </section>
+
+      <section class="card" id="surgery">
+        <h2 class="section-title">Paragraph Surgery</h2>
+        <p class="note">Diagnose weak legal paragraphs and repair them into structured submissions.</p>
+        <div id="surgeryContainer"></div>
+      </section>
+
+      <section class="card" id="headings">
+        <h2 class="section-title">Argumentative Heading Builder</h2>
+        <p class="note">A good memorial heading should not merely name a topic; it should announce the submission.</p>
+        <div id="headingContainer"></div>
+      </section>
+
+      <section class="card" id="bench">
+        <h2 class="section-title">Silent Bench Question</h2>
+        <p class="note">Answer in writing. Use: Direct answer → Legal reason → Fact application → Return to submission.</p>
+        <div class="bench-card" id="benchQuestionBox">Select a scenario to see bench questions.</div>
+        <button class="ghost small" onclick="nextBenchQuestion()">Change Bench Question</button>
+        <div class="grid two" style="margin-top:12px">
+          <div><label>Direct answer</label><textarea id="benchDirect" data-save></textarea></div>
+          <div><label>Legal reason</label><textarea id="benchReason" data-save></textarea></div>
+          <div><label>Fact application</label><textarea id="benchFact" data-save></textarea></div>
+          <div><label>Return to submission</label><textarea id="benchReturn" data-save></textarea></div>
+          <div style="grid-column:1/-1"><label>Final bench answer</label><textarea id="benchFinal" data-save></textarea></div>
+        </div>
+        <button class="secondary" onclick="showModel('benchModel')">Show Model Bench Answer</button>
+        <div class="model" id="benchModel"></div>
+      </section>
+
+      <section class="card" id="reflection">
+        <h2 class="section-title">Reflection and Export</h2>
+        <p class="note">Complete this section before exporting your PDF.</p>
+        <div class="grid">
+          <div><label>What is the difference between a fact and a legally relevant fact?</label><textarea id="reflection1" data-save></textarea></div>
+          <div><label>What is the difference between an assertion and a legal proposition?</label><textarea id="reflection2" data-save></textarea></div>
+          <div><label>Why is authority not enough unless applied?</label><textarea id="reflection3" data-save></textarea></div>
+          <div><label>Which structure felt easiest: IRAC, CRAC, or CREAC? Why?</label><textarea id="reflection4" data-save></textarea></div>
+          <div><label>What is one weakness in your legal writing that you noticed today?</label><textarea id="reflection5" data-save></textarea></div>
+        </div>
+        <div class="nav-buttons">
+          <button class="secondary" onclick="saveProgress(true)">Save Progress</button>
+          <button class="ghost" onclick="window.print()">Browser Print / Save as PDF</button>
+          <button class="success" onclick="exportPDF()">Export Completed Lab as PDF</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="fixed-foot">© Anshuman Sahoo 2026</footer>
+
+<script>
+const scenarios = [
+  {
+    id:'aiHostel',
+    tag:'Natural Justice + AI',
+    title:'AI Hostel Removal',
+    short:'A student is removed from hostel based on an undisclosed AI attendance record.',
+    facts:'A university uses an AI-based attendance system to monitor hostel entry and exit. A student is removed from the hostel after the system records that she was absent for twenty nights. The student claims that she was present on several of those nights and that the system malfunctioned. She was not shown the AI-generated attendance record before removal and was not given an opportunity to explain. The university argues that hostel discipline requires strict enforcement and that the automated record is reliable.',
+    categories:['Natural justice','Evidence/disclosure','Proportionality','Administrative law','AI accountability','Remedy'],
+    issues:[
+      'Whether the student’s removal without prior hearing violates principles of natural justice.',
+      'Whether reliance on an undisclosed AI-generated attendance record violates procedural fairness.',
+      'Whether hostel removal is a serious civil consequence requiring notice and opportunity to respond.'
+    ],
+    weakIssue:'Was the university unfair?',
+    betterIssue:'Whether the university violated principles of natural justice by removing the student from the hostel without disclosing the AI attendance record or granting a hearing.',
+    syllogism:{
+      major:'Serious adverse administrative action requires fair procedure.',
+      minor:'Hostel removal affects residence, safety, and academic participation.',
+      conclusion:'Therefore, hostel removal requires fair procedure.'
+    },
+    irac:{
+      issue:'Whether hostel removal without disclosure of the AI attendance record and without hearing violates natural justice.',
+      rule:'A decision causing serious civil consequences must ordinarily comply with fair procedure.',
+      application:'Here, the student was removed from hostel on the basis of an AI attendance record that was neither disclosed nor tested through a hearing.',
+      conclusion:'The removal order is procedurally defective.'
+    },
+    creac:'The hostel removal order is procedurally defective because it was based on undisclosed adverse material. Fair procedure requires that a person affected by serious adverse action receive notice of the material relied upon and an opportunity to respond. This requirement is meaningful only when the person can understand and contest the basis of the decision. Here, the AI attendance record was the decisive basis for removal, yet the student was neither shown the record nor heard before the decision. Therefore, the order violates natural justice.',
+    paa:'The university’s removal order violates natural justice because it was based on undisclosed adverse material. The principle of fair procedure requires that a person affected by serious adverse action be given notice of the material relied upon and an opportunity to respond. In the present case, the AI attendance record was the decisive basis for removal, yet the student was neither shown the record nor heard before the decision. Therefore, the removal order is procedurally defective.',
+    bench:[
+      'Counsel, are you saying AI systems can never be used by universities?',
+      'Does every hostel disciplinary action require a full oral hearing?',
+      'What specific prejudice was caused by non-disclosure of the AI record?',
+      'Would a post-decisional hearing cure the defect?',
+      'What exact relief should the court grant?'
+    ],
+    benchModel:'No, Your Lordship. The petitioner does not argue that AI systems can never be used. The legal submission is narrower: when an AI-generated record is used as adverse material for punitive action, the affected student must be allowed to inspect and challenge it. Here, the university removed the student without disclosing the record or giving a hearing. Therefore, the defect lies not in the use of AI, but in the absence of procedural safeguards.'
+  },
+  {
+    id:'socialMedia',
+    tag:'Free Speech + Discipline',
+    title:'Social Media Disciplinary Action',
+    short:'A student is suspended from competitions for a sarcastic post about internal moot selections.',
+    facts:'A law student posts a sarcastic comment on social media alleging favouritism in the college’s internal moot selection process. The post does not contain threats, obscenity, or personal abuse. The disciplinary committee suspends the student from participating in external competitions for one semester. The student claims that the punishment violates free speech and natural justice. The institution argues that the post damaged its reputation and breached the code of conduct.',
+    categories:['Free speech','Natural justice','Proportionality','Institutional discipline','Student rights','Remedy'],
+    issues:[
+      'Whether disciplinary action for a critical social media post violates the student’s freedom of expression.',
+      'Whether suspension from external competitions is a proportionate disciplinary measure.',
+      'Whether the disciplinary committee complied with natural justice before imposing punishment.',
+      'Whether institutional reputation can justify restriction of student criticism.'
+    ],
+    weakIssue:'Can students post against college?',
+    betterIssue:'Whether a student may be suspended from representing the institution in external competitions for a critical social media post without proof of misconduct and without fair procedure.',
+    syllogism:{
+      major:'Disciplinary penalties affecting academic or professional opportunities must be fair and proportionate.',
+      minor:'Suspension from external competitions affects the student’s academic and professional development.',
+      conclusion:'Therefore, the penalty must satisfy fairness and proportionality.'
+    },
+    irac:{
+      issue:'Whether suspension from external competitions for a critical social media post is fair and proportionate.',
+      rule:'Student discipline may regulate misconduct, but penalties affecting academic or professional opportunities must be fair, reasoned, and proportionate.',
+      application:'Here, the post criticised the selection process and did not contain threats, obscenity, or personal abuse, yet the penalty excluded the student from external competitions for a semester.',
+      conclusion:'The penalty appears disproportionate and procedurally vulnerable.'
+    },
+    creac:'The disciplinary suspension is vulnerable because it imposes a disproportionate restriction on student expression. Institutional discipline may regulate misconduct, but criticism of administrative processes cannot be treated as misconduct unless it crosses legally relevant thresholds such as threats, defamation, serious disruption, or personal abuse. This distinction prevents discipline from becoming suppression of criticism. Here, the post criticised the moot selection process and did not contain threats, obscenity, or personal abuse. The penalty of exclusion from external competitions therefore appears excessive and insufficiently connected to a legitimate disciplinary objective.',
+    paa:'The suspension from external competitions is disproportionate because it punishes criticism without identifying legally relevant misconduct. Institutional discipline may regulate conduct that disrupts order or violates a clear rule, but it must distinguish criticism from misconduct. In the present case, the post was sarcastic but did not contain threats, obscenity, or personal abuse. Therefore, the penalty appears excessive and vulnerable to challenge.',
+    bench:[
+      'Does a student have the same free speech rights inside an institution?',
+      'Can sarcasm amount to misconduct?',
+      'Was suspension from competitions proportionate?',
+      'What process should the institution have followed?',
+      'How should courts balance discipline and criticism?'
+    ],
+    benchModel:'The petitioner does not contend that institutional discipline is impossible. The submission is that discipline must distinguish protected criticism from legally relevant misconduct. Here, the post criticised the moot selection process and did not contain threats, obscenity, or personal abuse. Therefore, a semester-long suspension from external competitions appears disproportionate unless the institution demonstrates a clear rule, fair process, and specific harm.'
+  },
+  {
+    id:'algorithmicBail',
+    tag:'Liberty + Algorithmic Risk',
+    title:'Bail and Algorithmic Risk Score',
+    short:'Bail is opposed using an opaque algorithmic report stating high flight risk.',
+    facts:'An accused person applies for bail. The prosecution opposes bail by relying on an algorithmic risk assessment report stating that the accused has a “high likelihood of absconding.” The report does not disclose the variables, method, or data used by the algorithm. The accused has no prior convictions, has a permanent address, and is willing to comply with strict bail conditions. The prosecution argues that algorithmic tools improve objectivity in bail decisions.',
+    categories:['Personal liberty','Bail','Evidence/disclosure','AI accountability','Judicial discretion','Burden of proof'],
+    issues:[
+      'Whether bail can be denied on the basis of an unexplained algorithmic risk score.',
+      'Whether non-disclosure of the algorithmic basis violates the accused’s right to meaningfully respond.',
+      'Whether ordinary bail factors outweigh an opaque risk assessment.',
+      'Whether algorithmic tools may assist but not replace judicial discretion.'
+    ],
+    weakIssue:'Is AI good for bail?',
+    betterIssue:'Whether an unexplained algorithmic risk assessment can be relied upon to deny bail when ordinary bail factors favour release.',
+    syllogism:{
+      major:'Restrictions on personal liberty must be based on legally relevant and reviewable reasons.',
+      minor:'An unexplained algorithmic risk score is not meaningfully reviewable.',
+      conclusion:'Therefore, bail should not be denied solely on that basis.'
+    },
+    irac:{
+      issue:'Whether bail can be denied solely on the basis of an opaque algorithmic risk score.',
+      rule:'Bail decisions affecting personal liberty must rest on legally relevant and reviewable reasons.',
+      application:'Here, the prosecution relies on a high-risk classification without disclosing the variables, method, or data used by the algorithm, while ordinary bail factors favour the accused.',
+      conclusion:'The risk score should not substitute a legally reasoned bail assessment.'
+    },
+    creac:'Bail should not be denied solely on the basis of an unexplained algorithmic risk score. Decisions affecting personal liberty must rest on reasons that the accused can understand, contest, and the court can review. This requirement preserves both fairness and judicial accountability. In the present case, the prosecution relies on a high-risk classification without disclosing the variables, method, or data used by the algorithm. Since the accused has no prior convictions, a permanent address, and willingness to accept conditions, the opaque score cannot substitute a legally reasoned bail assessment.',
+    paa:'Bail should not be denied solely on the basis of an unexplained algorithmic risk score. Decisions affecting personal liberty must be based on legally relevant and reviewable reasons. Here, the prosecution has not disclosed the variables, method, or data used by the algorithm, while the accused has no prior convictions, has a permanent address, and is willing to comply with conditions. Therefore, the algorithmic score may at most assist the court, but cannot determine the bail outcome.',
+    bench:[
+      'Are you saying courts can never use algorithmic tools?',
+      'What is the difference between assistance and determination?',
+      'Which ordinary bail factors favour the accused?',
+      'How does non-disclosure prejudice the accused?',
+      'Can bail conditions reduce the alleged risk?'
+    ],
+    benchModel:'No. The applicant does not argue that algorithmic tools can never assist courts. The submission is that when liberty is at stake, an unexplained algorithmic score cannot determine the outcome. Here, the score is not reviewable because the variables, method, and data are undisclosed, while ordinary bail factors favour release. The court may consider risk, but must do so through legally reasoned and contestable grounds.'
+  },
+  {
+    id:'platformTerms',
+    tag:'Platform Power + Consent',
+    title:'Platform Commission and Search Demotion',
+    short:'A food delivery platform raises commission and demotes restaurants that refuse.',
+    facts:'A small restaurant depends on a food delivery platform for most of its online orders. The platform unilaterally increases its commission from 18% to 32%. Restaurants that refuse the new terms are pushed lower in search results. The restaurant alleges unfair treatment and abuse of platform power. The platform argues that the restaurant accepted the terms and remains free to use competing platforms or direct delivery.',
+    categories:['Platform power','Contractual consent','Commercial dependency','Competition law','Evidence/disclosure','Remedy'],
+    issues:[
+      'Whether unilateral commission increase by a powerful platform amounts to unfair imposition of terms.',
+      'Whether search demotion for refusing new terms constitutes coercive platform conduct.',
+      'Whether formal contractual consent is meaningful where the restaurant is commercially dependent on the platform.',
+      'Whether the existence of alternative platforms defeats the claim of dependency.'
+    ],
+    weakIssue:'Is the platform exploiting restaurants?',
+    betterIssue:'Whether a food delivery platform abuses its position by unilaterally increasing commission and demoting restaurants that refuse the revised terms.',
+    syllogism:{
+      major:'A powerful platform must not impose unfair conditions on dependent business users.',
+      minor:'The platform imposed a unilateral commission increase and reduced visibility when the restaurant refused.',
+      conclusion:'Therefore, the conduct may amount to unfair platform behaviour.'
+    },
+    irac:{
+      issue:'Whether unilateral commission increase and search demotion amount to unfair platform conduct.',
+      rule:'A powerful platform must not impose unfair conditions on dependent business users through contract or control over visibility.',
+      application:'Here, the restaurant depends on the platform for online orders and alleges reduced search visibility after refusing a sharply increased commission.',
+      conclusion:'The conduct requires scrutiny beyond formal contractual consent.'
+    },
+    creac:'The platform’s conduct may amount to unfair imposition of terms because it combines unilateral commission increase with search demotion. A platform that controls access to customers can exercise power not only through contract but also through visibility and ranking. This means that formal acceptance of terms may not reflect meaningful commercial choice where refusal results in loss of discoverability. Here, the restaurant depends on the platform for online orders, and refusal of the revised commission allegedly led to reduced search visibility. The platform’s conduct therefore requires scrutiny beyond the mere existence of contractual consent.',
+    paa:'The platform’s unilateral commission increase may amount to unfair platform conduct because it is reinforced by control over search visibility. A powerful platform should not impose one-sided terms on dependent business users where refusal results in reduced market access. Here, the restaurant depends on the platform for most online orders and alleges demotion after refusing the increased commission. Therefore, formal contractual consent is insufficient to answer the allegation of unfairness.',
+    bench:[
+      'What makes the platform powerful or dominant?',
+      'Is formal choice enough to defeat dependency?',
+      'How would you prove search demotion?',
+      'Is high commission itself illegal?',
+      'What remedy would be proportionate?'
+    ],
+    benchModel:'The complainant does not submit that every commission increase is illegal. The submission is narrower: where a platform controls customer access and search visibility, unilateral terms backed by demotion may become coercive. Here, the restaurant depends on the platform for online orders and alleges reduced visibility after refusing the increased commission. Therefore, the legal inquiry must examine dependency, visibility control, and the effect of the revised terms.'
+  },
+  {
+    id:'environmentProtest',
+    tag:'Assembly + Proportionality',
+    title:'Environmental Protest Permission',
+    short:'Students are denied permission for a peaceful protest despite offering traffic-neutral limits.',
+    facts:'A group of students seeks permission to hold a peaceful protest outside a municipal office against tree cutting for a road-widening project. The police deny permission, stating that the protest may disturb traffic and public order. The students offer to protest for two hours on the footpath without blocking the road. The authorities still refuse permission. The students challenge the refusal.',
+    categories:['Freedom of assembly','Public order','Proportionality','Administrative discretion','Reasonableness','Remedy'],
+    issues:[
+      'Whether complete denial of permission for a peaceful protest violates freedom of assembly.',
+      'Whether traffic concerns justify total prohibition when less restrictive alternatives exist.',
+      'Whether the authority failed to apply proportionality.',
+      'Whether public order restrictions must be based on specific reasons rather than general apprehension.'
+    ],
+    weakIssue:'Can students protest?',
+    betterIssue:'Whether the authorities acted disproportionately by completely denying permission for a peaceful protest despite the availability of time, place, and manner restrictions.',
+    syllogism:{
+      major:'Restrictions on peaceful assembly must be reasonable and proportionate.',
+      minor:'The authorities imposed complete denial despite less restrictive alternatives.',
+      conclusion:'Therefore, the denial may be disproportionate.'
+    },
+    irac:{
+      issue:'Whether complete denial of protest permission was disproportionate.',
+      rule:'Restrictions on peaceful assembly may regulate time, place, and manner, but should not impose complete prohibition where less restrictive alternatives are available.',
+      application:'Here, the students proposed a two-hour footpath protest without blocking the road, yet the authorities refused permission without specific reasons.',
+      conclusion:'The refusal appears disproportionate.'
+    },
+    creac:'The refusal of permission is disproportionate because the authorities failed to consider less restrictive alternatives. The right to peaceful assembly may be regulated for public order, but regulation should not become complete prohibition when manageable conditions are available. This requires authorities to consider time, place, and manner restrictions before denying permission altogether. Here, the students offered to protest for two hours on the footpath without blocking the road. Since the authorities rejected even this limited proposal without specific reasons, the refusal appears excessive.',
+    paa:'The refusal of protest permission is disproportionate because the authorities rejected less restrictive alternatives. Public order concerns may justify regulation of time, place, and manner, but not a complete prohibition without specific reasons. Here, the students offered a limited two-hour protest on the footpath without blocking traffic. Therefore, the total denial appears excessive and unreasonable.',
+    bench:[
+      'Is the right to protest absolute?',
+      'What less restrictive measures were available?',
+      'Can traffic disruption justify denial?',
+      'How should public order be balanced with assembly rights?',
+      'What specific relief should be granted?'
+    ],
+    benchModel:'No, the right to protest is not absolute. The petitioners accept that the State may regulate time, place, and manner for public order. The submission is that regulation must be proportionate. Here, the students offered a two-hour footpath protest without blocking the road, but the authorities still imposed a complete denial without specific reasons. Therefore, the refusal fails to consider less restrictive alternatives.'
+  },
+  {
+    id:'examDebarment',
+    tag:'Academic Discipline + Fair Procedure',
+    title:'Exam Debarment Without Notice',
+    short:'A student is barred from exams based on an undisclosed invigilator report.',
+    facts:'A student is debarred from appearing in the end-semester examination after being accused of using unfair means in an internal test. The decision is based on a report by an invigilator. The student is not given a copy of the report and is not allowed to explain her version before the debarment order is passed. The university argues that examination discipline must be strict and that immediate action was necessary to preserve academic integrity.',
+    categories:['Natural justice','Academic discipline','Evidence/disclosure','Proportionality','Urgency','Remedy'],
+    issues:[
+      'Whether debarment from examination without notice violates natural justice.',
+      'Whether non-disclosure of the invigilator’s report denies meaningful opportunity to respond.',
+      'Whether urgency can justify dispensing with pre-decisional hearing.',
+      'Whether the penalty is proportionate to the alleged misconduct.'
+    ],
+    weakIssue:'Was exam debarment wrong?',
+    betterIssue:'Whether the university violated natural justice by debarring the student from end-semester examination without disclosing the invigilator’s report or allowing her to respond.',
+    syllogism:{
+      major:'A decision affecting academic progression requires fair procedure.',
+      minor:'Debarment from end-semester examination affects academic progression.',
+      conclusion:'Therefore, the student should have been given fair procedure before debarment.'
+    },
+    irac:{
+      issue:'Whether exam debarment without notice and disclosure violates natural justice.',
+      rule:'A decision affecting academic progression must follow fair procedure, including meaningful opportunity to respond to adverse material.',
+      application:'Here, the debarment was based on an invigilator’s report that was not supplied to the student, and the student was not allowed to explain before the order.',
+      conclusion:'The debarment order is procedurally defective.'
+    },
+    creac:'The debarment order is procedurally defective because it was passed without giving the student a meaningful opportunity to respond. Fair procedure requires that adverse material relied upon by the authority be disclosed to the affected person, especially where the consequence affects academic progression. This ensures that the opportunity to be heard is real and not merely formal. Here, the decision was based on an invigilator’s report, but the student was not given a copy of that report or allowed to explain her version. The university’s interest in examination discipline is legitimate, but it does not ordinarily justify complete denial of hearing before imposing such a serious consequence.',
+    paa:'The debarment order violates natural justice because it was based on undisclosed adverse material. A decision affecting academic progression must provide a meaningful opportunity to respond to the material relied upon. Here, the student was barred from the end-semester examination on the basis of an invigilator’s report that was never supplied to her. Therefore, the debarment order is procedurally defective.',
+    bench:[
+      'Can examination discipline justify immediate action without hearing?',
+      'What prejudice was caused by non-disclosure of the report?',
+      'Is debarment from examination a serious consequence?',
+      'Could a post-decisional hearing be sufficient?',
+      'What relief should be granted without compromising academic integrity?'
+    ],
+    benchModel:'The petitioner accepts that examination discipline is important. The submission is that discipline must still be exercised through fair procedure where academic progression is affected. Here, the student was debarred from the end-semester examination on the basis of an invigilator’s report that was not supplied to her. Therefore, the urgency of discipline does not justify denying a meaningful opportunity to respond before imposing such a serious consequence.'
+  }
+];
+
+const issueCategoriesAll = ['Natural justice','Jurisdiction','Maintainability','Proportionality','Free speech','Personal liberty','Platform power','Contractual consent','Evidence/disclosure','Remedy','Public order','Administrative discretion','AI accountability','Academic discipline','Bail','Commercial dependency'];
+
+const surgeryExercises = [
+  {
+    id:'surgery1',
+    title:'Assertion without authority',
+    weak:'The university violated natural justice. The student was treated unfairly. The university should have given her a chance. Therefore, the order is bad.',
+    diagnoses:['Missing clear proposition','Missing authority/legal rule','Weak application','Emotional language','Unclear conclusion'],
+    correct:['Missing authority/legal rule','Weak application','Unclear conclusion'],
+    model:'The university’s order violates natural justice because it imposed a serious adverse consequence without giving the student an opportunity to respond. The principle of fair procedure requires that a person affected by adverse administrative action be heard before the decision is finalised. Here, the student was removed from hostel without disclosure of the attendance record or a prior hearing. Therefore, the order is procedurally defective.'
+  },
+  {
+    id:'surgery2',
+    title:'Authority without application',
+    weak:'Natural justice is an important principle. Courts have repeatedly held that fair hearing is necessary. The rule of law requires fairness. Therefore, the student should succeed.',
+    diagnoses:['Broad authority only','No application to facts','Overclaiming','Precise relief missing','Strong case theory'],
+    correct:['Broad authority only','No application to facts','Precise relief missing'],
+    model:'The student should succeed because the adverse material relied upon by the university was never disclosed to her. Fair hearing requires not merely a formal opportunity to speak, but an opportunity to respond to the material used against a person. Here, the AI attendance record formed the basis of removal, but the student was not allowed to inspect or challenge it. The hearing was therefore not meaningful.'
+  },
+  {
+    id:'surgery3',
+    title:'Application without proposition',
+    weak:'The student was not given the AI record. She was not heard. She was removed immediately. She suffered difficulty in attending classes. She had to find accommodation outside campus.',
+    diagnoses:['Facts listed without legal proposition','No legal consequence stated','Possible material facts present','No authority or rule','Good final submission'],
+    correct:['Facts listed without legal proposition','No legal consequence stated','Possible material facts present','No authority or rule'],
+    model:'The removal order caused serious civil consequences and therefore required fair procedure. The student was not merely shifted rooms; she lost hostel residence, faced difficulty attending classes, and was forced to arrange accommodation outside campus. These consequences make the decision serious enough to trigger the requirement of notice and hearing.'
+  },
+  {
+    id:'surgery4',
+    title:'Overclaiming',
+    weak:'AI systems are unconstitutional and no university can ever use them for attendance.',
+    diagnoses:['Overbroad proposition','False legal claim','Weak ethos','Narrow submission missing','Strong application'],
+    correct:['Overbroad proposition','False legal claim','Weak ethos','Narrow submission missing'],
+    model:'The petitioner does not challenge the use of AI attendance systems as such. The narrower submission is that when an AI-generated record is used as adverse material for punitive action, the affected student must be allowed to inspect and challenge that record.'
+  },
+  {
+    id:'surgery5',
+    title:'Decorative citation',
+    weak:'The Supreme Court has held many times that natural justice is important. Hence, the petitioner should win.',
+    diagnoses:['Citation is decorative','No specific proposition','No application','Conclusion too abrupt','Clear factual application'],
+    correct:['Citation is decorative','No specific proposition','No application','Conclusion too abrupt'],
+    model:'The petitioner relies on the principle that adverse administrative action must ordinarily be preceded by fair opportunity. That principle is attracted here because the student was removed from hostel on the basis of an attendance record she was never shown. The authority therefore supports the specific proposition that the decision-making process was procedurally unfair.'
+  }
+];
+
+const headingExercises = [
+  {id:'head1', topic:'Natural Justice', model:'The hostel removal order violates natural justice because the student was denied access to the adverse AI attendance record.'},
+  {id:'head2', topic:'Bail', model:'Bail should be granted because the prosecution’s unexplained algorithmic risk score cannot override ordinary bail factors.'},
+  {id:'head3', topic:'Free Speech', model:'The disciplinary suspension disproportionately restricts student criticism of institutional decision-making.'},
+  {id:'head4', topic:'Platform Power', model:'The platform’s unilateral commission increase is unfair because restaurants are commercially dependent on its search visibility.'},
+  {id:'head5', topic:'Jurisdiction', model:'This court has jurisdiction because the cause of action arose within its territorial limits.'},
+  {id:'head6', topic:'Public Order', model:'General apprehension of public order cannot justify complete denial of a peaceful protest where less restrictive conditions are available.'},
+  {id:'head7', topic:'Evidence', model:'The invigilator’s undisclosed report could not form the basis of debarment without giving the student an opportunity to respond.'},
+  {id:'head8', topic:'Relief', model:'The appropriate relief is to set aside the defective order and direct reconsideration after fair hearing.'}
+];
+
+let selectedScenarioId = localStorage.getItem('legalArgLab_selectedScenario') || '';
+let benchIndex = Number(localStorage.getItem('legalArgLab_benchIndex') || 0);
+
+function el(id){return document.getElementById(id)}
+function selectedScenario(){ return scenarios.find(s => s.id === selectedScenarioId) || scenarios[0]; }
+
+function renderScenarios(){
+  const grid = el('scenarioGrid');
+  grid.innerHTML = scenarios.map(s => `
+    <div class="scenario-card ${s.id===selectedScenarioId?'active':''}" onclick="selectScenario('${s.id}')">
+      <span class="pill">${s.tag}</span>
+      <h3>${s.title}</h3>
+      <p>${s.short}</p>
+    </div>`).join('');
+  renderSelectedScenario();
+}
+
+function selectScenario(id){
+  selectedScenarioId = id;
+  localStorage.setItem('legalArgLab_selectedScenario', id);
+  benchIndex = 0;
+  localStorage.setItem('legalArgLab_benchIndex', benchIndex);
+  renderScenarios();
+  renderIssueCategories();
+  updateModels();
+  updateBenchQuestion();
+  saveProgress(false);
+}
+
+function renderSelectedScenario(){
+  if(!selectedScenarioId){
+    el('selectedScenarioBox').innerHTML = '<h3>No scenario selected yet</h3><p>Select one case paragraph from the cards above.</p>';
+    return;
+  }
+  const s = selectedScenario();
+  el('selectedScenarioBox').innerHTML = `<h3>${s.title}</h3><p>${s.facts}</p><p class="note"><b>Weak issue:</b> ${s.weakIssue}<br><b>Better issue:</b> ${s.betterIssue}</p>`;
+}
+
+function renderIssueCategories(){
+  const s = selectedScenario();
+  const cats = selectedScenarioId ? s.categories : issueCategoriesAll.slice(0,10);
+  el('issueCategories').innerHTML = cats.map((c,i)=> `<label class="check-item"><input type="checkbox" id="cat_${i}" data-save value="${c}"> ${c}</label>`).join('');
+  attachSaveListeners();
+  loadSaved();
+}
+
+function updateModels(){
+  const s = selectedScenario();
+  el('issuesModel').innerHTML = `<strong>Model issues for ${s.title}</strong><ul>${s.issues.map(i=>`<li>${i}</li>`).join('')}</ul><p><b>Weak:</b> ${s.weakIssue}</p><p><b>Better:</b> ${s.betterIssue}</p>`;
+  el('syllogismModel').innerHTML = `<strong>Model syllogism</strong><p><b>Major premise:</b> ${s.syllogism.major}</p><p><b>Minor premise:</b> ${s.syllogism.minor}</p><p><b>Conclusion:</b> ${s.syllogism.conclusion}</p>`;
+  el('iracModel').innerHTML = `<strong>Model IRAC</strong><p><b>Issue:</b> ${s.irac.issue}</p><p><b>Rule:</b> ${s.irac.rule}</p><p><b>Application:</b> ${s.irac.application}</p><p><b>Conclusion:</b> ${s.irac.conclusion}</p><hr><strong>Model CREAC paragraph</strong><p>${s.creac}</p>`;
+  el('paaModel').innerHTML = `<strong>Model Proposition–Authority–Application paragraph</strong><p>${s.paa}</p>`;
+  el('benchModel').innerHTML = `<strong>Model answer</strong><p>${s.benchModel}</p>`;
+}
+
+function renderSurgery(){
+  const container = el('surgeryContainer');
+  container.innerHTML = surgeryExercises.map((ex,idx)=>`
+    <div class="exercise">
+      <span class="pill">Surgery ${idx+1}</span>
+      <h3>${ex.title}</h3>
+      <div class="weak-box"><b>Weak paragraph:</b><br>${ex.weak}</div>
+      <h4>Diagnosis: select all that apply</h4>
+      <div class="checkbox-grid">
+        ${ex.diagnoses.map((d,i)=>`<label class="check-item"><input type="checkbox" id="${ex.id}_diag_${i}" data-save> ${d}</label>`).join('')}
+      </div>
+      <label>Your repaired paragraph</label>
+      <textarea id="${ex.id}_repair" data-save placeholder="Rewrite the paragraph using clear proposition, authority, application, and conclusion."></textarea>
+      <button class="secondary small" onclick="showModel('${ex.id}_model')">Show model repair</button>
+      <div class="model" id="${ex.id}_model"><strong>Model repair:</strong><p>${ex.model}</p></div>
+    </div>
+  `).join('');
+}
+
+function renderHeadings(){
+  const container = el('headingContainer');
+  container.innerHTML = headingExercises.map((h,idx)=>`
+    <div class="exercise">
+      <span class="pill">Heading ${idx+1}</span>
+      <div class="topic-box"><b>Topic heading:</b> ${h.topic}</div>
+      <label>Convert this into an argumentative heading</label>
+      <textarea id="${h.id}_answer" data-save placeholder="Example: The order violates natural justice because..."></textarea>
+      <button class="secondary small" onclick="showModel('${h.id}_model')">Show model heading</button>
+      <div class="model" id="${h.id}_model"><strong>Model argumentative heading:</strong><p>${h.model}</p></div>
+    </div>
+  `).join('');
+}
+
+function updateBenchQuestion(){
+  if(!selectedScenarioId){
+    el('benchQuestionBox').textContent = 'Select a scenario to see bench questions.';
+    return;
+  }
+  const s = selectedScenario();
+  benchIndex = benchIndex % s.bench.length;
+  el('benchQuestionBox').innerHTML = `<b>Bench question:</b> ${s.bench[benchIndex]}`;
+}
+
+function nextBenchQuestion(){
+  if(!selectedScenarioId){alert('Please select a scenario first.'); return;}
+  benchIndex = (benchIndex + 1) % selectedScenario().bench.length;
+  localStorage.setItem('legalArgLab_benchIndex', benchIndex);
+  updateBenchQuestion();
+}
+
+function showModel(id){ el(id).classList.toggle('show'); }
+
+function attachSaveListeners(){
+  document.querySelectorAll('[data-save]').forEach(input=>{
+    input.removeEventListener('input', autoSaveHandler);
+    input.removeEventListener('change', autoSaveHandler);
+    input.addEventListener('input', autoSaveHandler);
+    input.addEventListener('change', autoSaveHandler);
+  });
+}
+function autoSaveHandler(){ saveProgress(false); updateProgress(); }
+
+function saveProgress(notify){
+  const data = {};
+  document.querySelectorAll('[data-save]').forEach(input=>{
+    if(!input.id) return;
+    data[input.id] = input.type === 'checkbox' ? input.checked : input.value;
+  });
+  data.selectedScenarioId = selectedScenarioId;
+  data.benchIndex = benchIndex;
+  localStorage.setItem('legalArgLab_data', JSON.stringify(data));
+  if(notify) alert('Progress saved in this browser.');
+  updateProgress();
+}
+
+function loadSaved(){
+  const raw = localStorage.getItem('legalArgLab_data');
+  if(!raw) return;
+  try{
+    const data = JSON.parse(raw);
+    document.querySelectorAll('[data-save]').forEach(input=>{
+      if(!input.id || !(input.id in data)) return;
+      if(input.type === 'checkbox') input.checked = !!data[input.id];
+      else input.value = data[input.id];
+    });
+  }catch(e){ console.warn(e); }
+}
+
+function clearProgress(){
+  if(!confirm('Clear all saved progress for this lab?')) return;
+  localStorage.removeItem('legalArgLab_data');
+  localStorage.removeItem('legalArgLab_selectedScenario');
+  localStorage.removeItem('legalArgLab_benchIndex');
+  document.querySelectorAll('[data-save]').forEach(input=>{
+    if(input.type === 'checkbox') input.checked = false;
+    else input.value = '';
+  });
+  selectedScenarioId = '';
+  benchIndex = 0;
+  renderScenarios();
+  renderIssueCategories();
+  updateBenchQuestion();
+  updateProgress();
+}
+
+function updateProgress(){
+  const fields = Array.from(document.querySelectorAll('[data-save]'));
+  const relevant = fields.filter(f => f.offsetParent !== null || f.closest('#surgery') || f.closest('#headings'));
+  const completed = relevant.filter(f => f.type === 'checkbox' ? f.checked : f.value.trim().length > 0).length;
+  const pct = relevant.length ? Math.round((completed / relevant.length) * 100) : 0;
+  el('progressText').textContent = pct + '%';
+  el('progressBar').style.width = pct + '%';
+}
+
+function value(id){ const x = el(id); return x ? (x.type === 'checkbox' ? (x.checked ? 'Yes' : 'No') : x.value.trim()) : ''; }
+function checkedLabels(prefix, labels){
+  return labels.map((label,i)=> value(`${prefix}_${i}`)==='Yes' ? label : null).filter(Boolean).join(', ') || 'Not answered';
+}
+function getStudentDetails(){
+  return {
+    name:value('studentName') || 'Unnamed Student',
+    roll:value('rollNumber') || 'Not provided',
+    cls:value('classSection') || 'Not provided',
+    date:value('labDate') || new Date().toLocaleDateString()
+  };
+}
+function collectTextReport(){
+  const s = selectedScenarioId ? selectedScenario() : null;
+  const details = getStudentDetails();
+  const lines = [];
+  lines.push('LawLab: Legal Argument Architecture');
+  lines.push('© Anshuman Sahoo 2026');
+  lines.push('');
+  lines.push(`Name: ${details.name}`);
+  lines.push(`Roll Number: ${details.roll}`);
+  lines.push(`Class/Section: ${details.cls}`);
+  lines.push(`Date: ${details.date}`);
+  lines.push('');
+  lines.push('SELECTED CASE PARAGRAPH');
+  lines.push(s ? s.title : 'No scenario selected');
+  lines.push(s ? s.facts : '');
+  lines.push('');
+  lines.push('ISSUE SPOTTER');
+  if(s){
+    const cats = s.categories;
+    lines.push('Issue categories: ' + checkedLabels('cat', cats));
+  }
+  lines.push('Issue 1: ' + (value('issue1') || 'Not answered'));
+  lines.push('Issue 2: ' + (value('issue2') || 'Not answered'));
+  lines.push('Issue 3: ' + (value('issue3') || 'Not answered'));
+  lines.push('Precision checklist: legal principle=' + value('precisePrinciple') + ', material fact=' + value('preciseFact') + ', legal consequence=' + value('preciseConsequence') + ', not merely moral=' + value('notMoral'));
+  lines.push('');
+  lines.push('LEGAL SYLLOGISM');
+  lines.push('Major premise: ' + (value('majorPremise') || 'Not answered'));
+  lines.push('Minor premise: ' + (value('minorPremise') || 'Not answered'));
+  lines.push('Conclusion: ' + (value('syllogismConclusion') || 'Not answered'));
+  lines.push('');
+  lines.push('IRAC');
+  lines.push('Issue: ' + (value('iracIssue') || 'Not answered'));
+  lines.push('Rule: ' + (value('iracRule') || 'Not answered'));
+  lines.push('Application: ' + (value('iracApplication') || 'Not answered'));
+  lines.push('Conclusion: ' + (value('iracConclusion') || 'Not answered'));
+  lines.push('');
+  lines.push('CRAC');
+  lines.push('Conclusion: ' + (value('cracConclusion1') || 'Not answered'));
+  lines.push('Rule: ' + (value('cracRule') || 'Not answered'));
+  lines.push('Application: ' + (value('cracApplication') || 'Not answered'));
+  lines.push('Conclusion restated: ' + (value('cracConclusion2') || 'Not answered'));
+  lines.push('');
+  lines.push('CREAC');
+  lines.push('Conclusion: ' + (value('creacConclusion1') || 'Not answered'));
+  lines.push('Rule: ' + (value('creacRule') || 'Not answered'));
+  lines.push('Explanation: ' + (value('creacExplanation') || 'Not answered'));
+  lines.push('Application: ' + (value('creacApplication') || 'Not answered'));
+  lines.push('Conclusion restated: ' + (value('creacConclusion2') || 'Not answered'));
+  lines.push('');
+  lines.push('PROPOSITION–AUTHORITY–APPLICATION');
+  lines.push('Proposition: ' + (value('paaProposition') || 'Not answered'));
+  lines.push('Authority: ' + (value('paaAuthority') || 'Not answered'));
+  lines.push('Application: ' + (value('paaApplication') || 'Not answered'));
+  lines.push('Conclusion / relief: ' + (value('paaConclusion') || 'Not answered'));
+  lines.push('Final paragraph: ' + (value('paaFinal') || 'Not answered'));
+  lines.push('');
+  lines.push('PARAGRAPH SURGERY');
+  surgeryExercises.forEach((ex,idx)=>{
+    lines.push(`${idx+1}. ${ex.title}`);
+    lines.push('Weak paragraph: ' + ex.weak);
+    lines.push('Student repair: ' + (value(`${ex.id}_repair`) || 'Not answered'));
+  });
+  lines.push('');
+  lines.push('ARGUMENTATIVE HEADINGS');
+  headingExercises.forEach((h,idx)=>{
+    lines.push(`${idx+1}. Topic: ${h.topic}`);
+    lines.push('Student heading: ' + (value(`${h.id}_answer`) || 'Not answered'));
+  });
+  lines.push('');
+  lines.push('SILENT BENCH');
+  if(s) lines.push('Bench question: ' + s.bench[benchIndex]);
+  lines.push('Direct answer: ' + (value('benchDirect') || 'Not answered'));
+  lines.push('Legal reason: ' + (value('benchReason') || 'Not answered'));
+  lines.push('Fact application: ' + (value('benchFact') || 'Not answered'));
+  lines.push('Return to submission: ' + (value('benchReturn') || 'Not answered'));
+  lines.push('Final answer: ' + (value('benchFinal') || 'Not answered'));
+  lines.push('');
+  lines.push('REFLECTION');
+  lines.push('Fact vs legally relevant fact: ' + (value('reflection1') || 'Not answered'));
+  lines.push('Assertion vs legal proposition: ' + (value('reflection2') || 'Not answered'));
+  lines.push('Why authority must be applied: ' + (value('reflection3') || 'Not answered'));
+  lines.push('Easiest structure and why: ' + (value('reflection4') || 'Not answered'));
+  lines.push('One noticed weakness: ' + (value('reflection5') || 'Not answered'));
+  return lines.join('\n');
+}
+
+function exportPDF(){
+  saveProgress(false);
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    alert('PDF library could not load. Use the Browser Print / Save as PDF button instead.');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'pt', format:'a4'});
+  const margin = 48;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const usableWidth = pageWidth - margin*2;
+  let y = margin;
+  const details = getStudentDetails();
+
+  doc.setFont('times','bold');
+  doc.setFontSize(16);
+  doc.text('LawLab: Legal Argument Architecture', margin, y);
+  y += 20;
+  doc.setFont('times','normal');
+  doc.setFontSize(10);
+  doc.text('© Anshuman Sahoo 2026', margin, y);
+  y += 24;
+
+  const report = collectTextReport();
+  const lines = report.split('\n');
+  doc.setFont('times','normal');
+  doc.setFontSize(10.5);
+
+  lines.forEach(line=>{
+    const isHeading = /^[A-Z][A-Z\s–/]+$/.test(line) || line.startsWith('LawLab:');
+    if(isHeading){
+      y += 8;
+      doc.setFont('times','bold');
+      doc.setFontSize(line.startsWith('LawLab:') ? 14 : 11.5);
+    } else {
+      doc.setFont('times','normal');
+      doc.setFontSize(10.5);
+    }
+    const wrapped = doc.splitTextToSize(line || ' ', usableWidth);
+    wrapped.forEach(wline=>{
+      if(y > pageHeight - margin){
+        doc.addPage();
+        y = margin;
+      }
+      doc.text(wline, margin, y);
+      y += isHeading ? 14 : 13;
+    });
+  });
+
+  const safeName = (details.name || 'student').replace(/[^a-z0-9]/gi,'_').toLowerCase();
+  doc.save(`legal_argument_architecture_${safeName}.pdf`);
+}
+
+function initialise(){
+  renderSurgery();
+  renderHeadings();
+  renderScenarios();
+  renderIssueCategories();
+  updateModels();
+  updateBenchQuestion();
+  attachSaveListeners();
+  loadSaved();
+  const raw = localStorage.getItem('legalArgLab_data');
+  if(raw){
+    try{
+      const data = JSON.parse(raw);
+      if(data.selectedScenarioId){ selectedScenarioId = data.selectedScenarioId; }
+      if(typeof data.benchIndex !== 'undefined') benchIndex = Number(data.benchIndex)||0;
+      renderScenarios();
+      renderIssueCategories();
+      updateModels();
+      updateBenchQuestion();
+      loadSaved();
+    }catch(e){}
+  }
+  if(!el('labDate').value){
+    const today = new Date();
+    const iso = new Date(today.getTime() - today.getTimezoneOffset()*60000).toISOString().split('T')[0];
+    el('labDate').value = iso;
+  }
+  updateProgress();
+}
+
+initialise();
+</script>
+</body>
+</html>
